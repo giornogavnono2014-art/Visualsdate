@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "tvisuals",
+  "version": "${version}",
+  "name": "Target Visuals",
+  "description": "Hitbox colors, target ESP, target HUD and visual tweaks with a Right Shift menu.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.tvisuals.TVisualsClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
