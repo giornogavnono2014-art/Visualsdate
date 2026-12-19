@@ -1,10 +1,11 @@
+
 package dev.tvisuals;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.particle.ParticlesMode;
 import net.minecraft.client.option.SimpleOption;
 
 import java.lang.reflect.Field;
@@ -22,8 +23,10 @@ public final class VideoTweaks {
     public static void applyGamma() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.options == null) return;
+
         Config c = Config.get();
         SimpleOption<Double> g = mc.options.getGamma();
+
         if (c.gammaEnabled) {
             if (!gammaActive) {
                 savedGamma = g.getValue();
@@ -38,14 +41,19 @@ public final class VideoTweaks {
 
     public static void restoreGammaOnExit() {
         MinecraftClient mc = MinecraftClient.getInstance();
+
         if (gammaActive && mc != null && mc.options != null) {
             setGamma(mc.options.getGamma(), savedGamma);
+            gammaActive = false;
         }
     }
 
     private static void setGamma(SimpleOption<Double> opt, double v) {
-        opt.setValue(Math.min(1.0, v)); // vanilla clamps to 0..1
-        if (v > 1.0) force(opt, v);     // go beyond the vanilla limit
+        opt.setValue(Math.min(1.0, v));
+
+        if (v > 1.0) {
+            force(opt, v);
+        }
     }
 
     private static void force(SimpleOption<Double> opt, double v) {
@@ -53,14 +61,20 @@ public final class VideoTweaks {
             if (valueField == null) {
                 for (Field f : SimpleOption.class.getDeclaredFields()) {
                     int mod = f.getModifiers();
-                    if (f.getType() == Object.class && !Modifier.isFinal(mod) && !Modifier.isStatic(mod)) {
+
+                    if (f.getType() == Object.class
+                            && !Modifier.isFinal(mod)
+                            && !Modifier.isStatic(mod)) {
                         f.setAccessible(true);
                         valueField = f;
                         break;
                     }
                 }
             }
-            if (valueField != null) valueField.set(opt, v);
+
+            if (valueField != null) {
+                valueField.set(opt, v);
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -68,9 +82,12 @@ public final class VideoTweaks {
     // ---------- optimization of vanilla video options ----------
     public static void setOptimized(boolean on) {
         MinecraftClient mc = MinecraftClient.getInstance();
+
         if (mc == null || mc.options == null) return;
+
         GameOptions o = mc.options;
         Config c = Config.get();
+
         if (on && !c.optimized) {
             c.bView = o.getViewDistance().getValue();
             c.bSim = o.getSimulationDistance().getValue();
@@ -89,7 +106,9 @@ public final class VideoTweaks {
             o.getBiomeBlendRadius().setValue(0);
             o.getGraphicsMode().setValue(GraphicsMode.FAST);
             o.getEntityDistanceScaling().setValue(0.75);
+
             c.optimized = true;
+
         } else if (!on && c.optimized) {
             o.getViewDistance().setValue(c.bView);
             o.getSimulationDistance().setValue(c.bSim);
@@ -99,6 +118,7 @@ public final class VideoTweaks {
             o.getBiomeBlendRadius().setValue(c.bBlend);
             o.getGraphicsMode().setValue(GraphicsMode.values()[c.bGraphics]);
             o.getEntityDistanceScaling().setValue((double) c.bEntDist);
+
             c.optimized = false;
         }
     }
